@@ -1,0 +1,50 @@
+<!-- АУДИО-ЭЛЕМЕНТЫ (можно заменить свои MP3) -->
+<audio id="soundTouch" preload="auto">
+    <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+</audio>
+<audio id="soundKiss" preload="auto">
+    <source src="https://www.soundjay.com/misc/sounds/kiss-1.mp3" type="audio/mpeg">
+</audio>
+<audio id="soundMoan" preload="auto">
+    <source src="https://www.soundjay.com/human/sounds/moan-01.mp3" type="audio/mpeg">
+</audio>
+
+<!-- СВОЙ ГОЛОС (запиши и сохрани ссылку) -->
+<audio id="soundSergei" preload="auto">
+    <source src="https://твой-сайт.ru/privet-serezha.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Функция для проигрывания звука
+function playSound(soundId) {
+    const sound = document.getElementById(soundId);
+    sound.currentTime = 0; // перемотка в начало
+    sound.play().catch(e => console.log('Автовоспроизведение заблокировано'));
+}
+
+// Привязываем к действиям
+function touchZoneWithSound(part) {
+    playSound('soundTouch'); // звук касания
+    touchZone(part); // твоя原有 функция
+}
+
+function girlTalkWithSound(girl) {
+    if (Math.random() > 0.5) {
+        playSound('soundKiss'); // поцелуй
+    } else {
+        playSound('soundMoan'); // стон
+    }
+    girlTalk(girl);
+}
+
+// Специально для "Привет, Серёжа"
+function sayHelloToSergei() {
+    playSound('soundSergei');
+    document.getElementById('mainCompliment').innerText = "Серёжа: «Привет, детка!»";
+    addDialog("💬 Серёжа сказал «Привет!»");
+}
+
+// Замени в HTML onclick:
+// было: onclick="touchZone('голова')"
+// стало: onclick="touchZoneWithSound('голова')"
+</script>
