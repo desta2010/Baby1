@@ -1,50 +1,139 @@
-<!-- АУДИО-ЭЛЕМЕНТЫ (можно заменить свои MP3) -->
-<audio id="soundTouch" preload="auto">
-    <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
-</audio>
-<audio id="soundKiss" preload="auto">
-    <source src="https://www.soundjay.com/misc/sounds/kiss-1.mp3" type="audio/mpeg">
-</audio>
-<audio id="soundMoan" preload="auto">
-    <source src="https://www.soundjay.com/human/sounds/moan-01.mp3" type="audio/mpeg">
-</audio>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Звук поцелуя</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .emoji {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 36px;
+        }
+        
+        .sound-button {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 25px 50px;
+            font-size: 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 0 #b30000;
+            font-weight: bold;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .sound-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 13px 0 #b30000;
+        }
+        
+        .sound-button:active {
+            transform: translateY(7px);
+            box-shadow: 0 3px 0 #b30000;
+        }
+        
+        .hint {
+            color: #666;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="emoji">💋💕</div>
+        <h1>Нажми на кнопку</h1>
+        
+        <button class="sound-button" onclick="playSound()">
+            🔊 ЧМОКНИ
+        </button>
+        
+        <p class="hint">
+            👆 Просто нажми — услышишь звук поцелуя<br>
+            (если не работает, нажми сначала на страницу)
+        </p>
+    </div>
 
-<!-- СВОЙ ГОЛОС (запиши и сохрани ссылку) -->
-<audio id="soundSergei" preload="auto">
-    <source src="https://твой-сайт.ru/privet-serezha.mp3" type="audio/mpeg">
-</audio>
-
-<script>
-// Функция для проигрывания звука
-function playSound(soundId) {
-    const sound = document.getElementById(soundId);
-    sound.currentTime = 0; // перемотка в начало
-    sound.play().catch(e => console.log('Автовоспроизведение заблокировано'));
-}
-
-// Привязываем к действиям
-function touchZoneWithSound(part) {
-    playSound('soundTouch'); // звук касания
-    touchZone(part); // твоя原有 функция
-}
-
-function girlTalkWithSound(girl) {
-    if (Math.random() > 0.5) {
-        playSound('soundKiss'); // поцелуй
-    } else {
-        playSound('soundMoan'); // стон
-    }
-    girlTalk(girl);
-}
-
-// Специально для "Привет, Серёжа"
-function sayHelloToSergei() {
-    playSound('soundSergei');
-    document.getElementById('mainCompliment').innerText = "Серёжа: «Привет, детка!»";
-    addDialog("💬 Серёжа сказал «Привет!»");
-}
-
-// Замени в HTML onclick:
-// было: onclick="touchZone('голова')"
-// стало: onclick="touchZoneWithSound('голова')"
-</script>
+    <script>
+        function playSound() {
+            try {
+                // Создаём аудио-контекст
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioContext();
+                
+                // Создаём генератор
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                // Настраиваем звук поцелуя
+                oscillator.type = 'sine';
+                
+                // Первый "чмок"
+                oscillator.frequency.setValueAtTime(900, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.08);
+                
+                // Громкость
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                
+                // Подключаем
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                // Запускаем
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+                
+                // Эффект на кнопке
+                const btn = document.querySelector('.sound-button');
+                btn.textContent = '💋 ЧМОК! 💋';
+                btn.style.background = '#ff9999';
+                
+                setTimeout(() => {
+                    btn.textContent = '🔊 ЧМОКНИ';
+                    btn.style.background = '#ff4d4d';
+                }, 200);
+                
+            } catch (e) {
+                alert('Нажми на любую часть страницы, а потом на кнопку');
+            }
+        }
+    </script>
+</body>
+</html>
