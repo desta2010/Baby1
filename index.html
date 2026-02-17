@@ -1,137 +1,188 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Звук поцелуя</title>
+    <title>Настоящий поцелуй 💋</title>
     <style>
         body {
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            background: linear-gradient(135deg, #ff3e6b, #ff8e9e);
             display: flex;
             justify-content: center;
             align-items: center;
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
         }
         
         .container {
             text-align: center;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             padding: 50px;
-            border-radius: 30px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border-radius: 40px;
+            box-shadow: 0 30px 70px rgba(255, 0, 100, 0.4);
             max-width: 500px;
             width: 90%;
+            border: 3px solid white;
         }
         
         .emoji {
-            font-size: 100px;
+            font-size: 120px;
             margin-bottom: 20px;
-            animation: bounce 1s infinite;
+            animation: heartbeat 1s infinite;
+            filter: drop-shadow(0 10px 15px #ff3e6b);
         }
         
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
         }
         
         h1 {
-            color: #333;
+            color: #d43f6b;
             margin-bottom: 30px;
-            font-size: 36px;
+            font-size: 40px;
+            text-shadow: 2px 2px 0 #ffe0e0;
         }
         
-        .sound-button {
-            background: #ff4d4d;
+        .kiss-button {
+            background: #ff4d88;
             color: white;
             border: none;
-            padding: 25px 50px;
-            font-size: 28px;
-            border-radius: 60px;
+            padding: 30px 60px;
+            font-size: 32px;
+            border-radius: 100px;
             cursor: pointer;
             transition: 0.2s;
-            box-shadow: 0 10px 0 #b30000;
+            box-shadow: 0 10px 0 #b32d5c;
             font-weight: bold;
             width: 100%;
             margin: 20px 0;
+            border: 2px solid #fff0f0;
+            text-transform: uppercase;
+            letter-spacing: 3px;
         }
         
-        .sound-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 13px 0 #b30000;
+        .kiss-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 0 #b32d5c;
+            background: #ff5c99;
         }
         
-        .sound-button:active {
-            transform: translateY(7px);
-            box-shadow: 0 3px 0 #b30000;
+        .kiss-button:active {
+            transform: translateY(5px);
+            box-shadow: 0 5px 0 #b32d5c;
         }
         
         .hint {
-            color: #666;
+            color: #a14d6b;
             margin-top: 20px;
-            font-size: 14px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .lips {
+            font-size: 50px;
+            margin-top: 20px;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="emoji">💋💕</div>
-        <h1>Нажми на кнопку</h1>
+        <div class="emoji">💋👄💋</div>
+        <h1>Поцелуй для Серёжи</h1>
         
-        <button class="sound-button" onclick="playSound()">
-            🔊 ЧМОКНИ
+        <button class="kiss-button" onclick="playRealKiss()">
+            💋 ЧМОКНИ 💋
         </button>
         
+        <div class="lips" id="lips">👄</div>
         <p class="hint">
-            👆 Просто нажми — услышишь звук поцелуя<br>
-            (если не работает, нажми сначала на страницу)
+            👄 Нажми и услышишь настоящий поцелуй 👄
         </p>
     </div>
 
     <script>
-        function playSound() {
+        function playRealKiss() {
             try {
                 // Создаём аудио-контекст
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
                 const audioCtx = new AudioContext();
                 
-                // Создаём генератор
-                const oscillator = audioCtx.createOscillator();
+                // --- ДЕЛАЕМ НАСТОЯЩИЙ ЗВУК ПОЦЕЛУЯ ---
+                
+                // 1. Короткий шум (как смыкание губ)
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 0.05; // 50 мс шума
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                
+                // Заполняем случайным шумом
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                
+                noise.buffer = buffer;
+                
+                // 2. Фильтр для шума (чтобы звучало как "чмок")
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1200; // частота чмоканья
+                filter.Q.value = 2;
+                
+                // 3. Управление громкостью (быстро затухает)
                 const gainNode = audioCtx.createGain();
-                
-                // Настраиваем звук поцелуя
-                oscillator.type = 'sine';
-                
-                // Первый "чмок"
-                oscillator.frequency.setValueAtTime(900, audioCtx.currentTime);
-                oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.08);
-                
-                // Громкость
                 gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
                 
-                // Подключаем
-                oscillator.connect(gainNode);
+                // 4. Добавляем низкочастотный "хлопок" губ
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime); // низкая частота
+                osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.08);
+                
+                const gainLow = audioCtx.createGain();
+                gainLow.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainLow.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                
+                // Подключаем шум
+                noise.connect(filter);
+                filter.connect(gainNode);
                 gainNode.connect(audioCtx.destination);
                 
-                // Запускаем
-                oscillator.start();
-                oscillator.stop(audioCtx.currentTime + 0.1);
+                // Подключаем низкие частоты
+                osc.connect(gainLow);
+                gainLow.connect(audioCtx.destination);
                 
-                // Эффект на кнопке
-                const btn = document.querySelector('.sound-button');
+                // Запускаем
+                noise.start();
+                osc.start();
+                
+                // Останавливаем через 0.1 сек
+                noise.stop(audioCtx.currentTime + 0.1);
+                osc.stop(audioCtx.currentTime + 0.08);
+                
+                // ВИЗУАЛЬНЫЙ ЭФФЕКТ
+                const btn = document.querySelector('.kiss-button');
+                const lips = document.getElementById('lips');
+                
                 btn.textContent = '💋 ЧМОК! 💋';
-                btn.style.background = '#ff9999';
+                btn.style.background = '#ff99bb';
+                lips.style.transform = 'scale(1.5)';
+                lips.style.transition = '0.2s';
                 
                 setTimeout(() => {
-                    btn.textContent = '🔊 ЧМОКНИ';
-                    btn.style.background = '#ff4d4d';
+                    btn.textContent = '💋 ЧМОКНИ 💋';
+                    btn.style.background = '#ff4d88';
+                    lips.style.transform = 'scale(1)';
                 }, 200);
                 
             } catch (e) {
-                alert('Нажми на любую часть страницы, а потом на кнопку');
+                alert('Нажми сначала на страницу, потом на кнопку');
             }
         }
     </script>
